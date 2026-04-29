@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AUX WARS 🎵</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#ff2952"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="AUX WARS"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"/>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07070f; --surface:#0f0f1c; --card:#151525; --border:#22223a;
+  --accent:#ff2952; --gold:#ffb800; --cyan:#00d4ff; --green:#00e676;
+  --purple:#a855f7; --text:#eeeef8; --muted:#52526e; --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 15% 0%,rgba(255,41,82,.07) 0%,transparent 55%),
+             radial-gradient(ellipse 60% 60% at 85% 100%,rgba(0,212,255,.05) 0%,transparent 55%);z-index:0;}
+.app{position:relative;z-index:1;width:100%;max-width:600px;padding:16px;}
+
+.logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,13vw,5.5rem);letter-spacing:5px;
+  background:linear-gradient(120deg,var(--accent) 0%,var(--gold) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;text-align:center;}
+.tagline{text-align:center;color:var(--muted);font-size:.7rem;letter-spacing:4px;
+  text-transform:uppercase;margin-bottom:20px;margin-top:2px;}
+
+.screen{display:none;}
+.screen.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:12px;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:1px;margin-bottom:2px;}
+.card-sub{color:var(--muted);font-size:.82rem;margin-bottom:16px;}
+
+input[type=text]{width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;
+  padding:11px 14px;outline:none;transition:border-color .2s;}
+input[type=text]:focus{border-color:var(--accent);}
+input[type=text]::placeholder{color:var(--muted);}
+input[type=number]{width:80px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:1rem;
+  padding:8px 10px;outline:none;text-align:center;}
+select{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'DM Sans',sans-serif;padding:8px 12px;outline:none;}
+.input-row{display:flex;gap:8px;margin-bottom:10px;}
+.input-row input[type=text]{flex:1;}
+
+.btn{cursor:pointer;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;
+  font-weight:700;font-size:.92rem;padding:11px 20px;transition:all .18s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover:not(:disabled){background:#ff4d6d;transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,41,82,.35);}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover:not(:disabled){background:#ffc933;transform:translateY(-2px);}
+.btn-green{background:var(--green);color:#000;}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-full{width:100%;padding:13px;}
+.btn-lg{font-size:1rem;}
+.btn-sm{padding:7px 14px;font-size:.82rem;border-radius:8px;}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+
+.player-list{display:flex;flex-wrap:wrap;gap:7px;min-height:34px;margin-bottom:14px;}
+.player-tag{display:flex;align-items:center;gap:6px;background:var(--surface);
+  border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.85rem;}
+.player-tag button{background:none;border:none;cursor:pointer;color:var(--accent);font-size:1rem;line-height:1;}
+
+.badge{display:inline-block;background:rgba(255,184,0,.1);color:var(--gold);
+  border:1px solid rgba(255,184,0,.25);border-radius:6px;padding:2px 10px;
+  font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.round-badge{display:inline-block;background:rgba(168,85,247,.1);color:var(--purple);
+  border:1px solid rgba(168,85,247,.3);border-radius:6px;padding:2px 10px;
+  font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.mode-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;
+  padding:18px 14px;cursor:pointer;transition:all .2s;text-align:center;}
+.mode-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.mode-card.selected{border-color:var(--accent);background:rgba(255,41,82,.08);}
+.mode-icon{font-size:2rem;margin-bottom:8px;}
+.mode-name{font-weight:700;font-size:1rem;margin-bottom:4px;}
+.mode-desc{color:var(--muted);font-size:.75rem;line-height:1.4;}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.cat-btn{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;
+  padding:12px 8px;cursor:pointer;transition:all .18s;text-align:center;}
+.cat-btn:hover{border-color:var(--accent);color:var(--accent);}
+.cat-btn.used{opacity:.4;border-style:dashed;}
+
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;}
+canvas#wheel{border-radius:50%;box-shadow:0 0 40px rgba(255,41,82,.2);}
+
+.player-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px;text-align:center;margin-bottom:14px;}
+.player-box-name{font-size:1.3rem;font-weight:700;margin:4px 0;}
+
+.timer-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0 8px;}
+.timer-controls{display:flex;gap:10px;justify-content:center;margin-bottom:14px;}
+
+.song-entry{background:var(--surface);border:2px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .18s;}
+.song-entry:hover{border-color:var(--cyan);}
+.song-entry.selected{border-color:var(--accent);background:rgba(255,41,82,.08);}
+.song-title{font-weight:700;font-size:.95rem;margin-bottom:4px;}
+.song-link{color:var(--cyan);font-size:.75rem;text-decoration:none;}
+.song-link:hover{text-decoration:underline;}
+.vote-check{float:right;color:var(--accent);font-size:1.1rem;display:none;}
+.song-entry.selected .vote-check{display:block;}
+
+.host-song-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;
+  padding:16px;margin-bottom:10px;transition:all .2s;cursor:pointer;}
+.host-song-card:hover{border-color:var(--gold);}
+.host-song-card.winner-pick{border-color:var(--gold);background:rgba(255,184,0,.08);}
+
+.scoreboard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;}
+.score-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.score-row:last-child{border-bottom:none;}
+.score-rank{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;width:32px;color:var(--gold);}
+.score-name{flex:1;font-weight:600;}
+.score-pts{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold);}
+.score-sub{font-size:.72rem;color:var(--muted);}
+
+.result-row{margin-bottom:14px;}
+.result-top{display:flex;justify-content:space-between;margin-bottom:5px;}
+.result-bar-bg{background:var(--surface);border-radius:99px;height:8px;overflow:hidden;}
+.result-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--gold));
+  width:0;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.result-link{color:var(--cyan);font-size:.72rem;text-decoration:none;margin-top:3px;display:inline-block;}
+.result-link:hover{text-decoration:underline;}
+
+.winner-crown{font-size:3rem;text-align:center;animation:bounce .7s infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.winner-name{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--gold);
+  text-align:center;letter-spacing:2px;line-height:1.1;}
+
+.setting-row{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-weight:600;font-size:.9rem;}
+.setting-desc{color:var(--muted);font-size:.75rem;}
+
+hr.divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+
+@media(max-width:440px){.mode-grid,.cat-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo">AUX WARS</div>
+  <div class="tagline">Who has the best taste?</div>
+
+  <!-- ══ SETUP ══ -->
+  <div id="screen-setup" class="screen active">
+    <div class="card">
+      <div class="card-title">👥 Add Players</div>
+      <div class="card-sub">Add 2 or more players to start</div>
+      <div class="input-row">
+        <input type="text" id="name-input" placeholder="Player name..." maxlength="20"/>
+        <button class="btn btn-primary" onclick="addPlayer()">+ Add</button>
+      </div>
+      <div class="player-list" id="player-list"></div>
+      <hr class="divider"/>
+      <button class="btn btn-primary btn-full btn-lg" id="setup-next-btn" onclick="goModeSelect()" disabled>
+        Choose Game Mode →
+      </button>
+      <p id="setup-status" style="text-align:center;color:var(--muted);font-size:.78rem;margin-top:8px;">
+        Add at least 2 players
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ MODE SELECT ══ -->
+  <div id="screen-mode" class="screen">
+    <div class="card">
+      <div class="card-title">🎮 Game Mode</div>
+      <div class="card-sub">Pick how you want to play</div>
+      <div class="mode-grid">
+        <div class="mode-card" id="mode-ffa" onclick="selectMode('ffa')">
+          <div class="mode-icon">⚔️</div>
+          <div class="mode-name">Free For All</div>
+          <div class="mode-desc">Everyone votes anonymously. Most votes wins the round.</div>
+        </div>
+        <div class="mode-card" id="mode-host" onclick="selectMode('host')">
+          <div class="mode-icon">👑</div>
+          <div class="mode-name">Host Mode</div>
+          <div class="mode-desc">One host listens to all songs and picks the winner each round.</div>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Number of Rounds</div>
+          <div class="setting-desc">How many rounds before the final results</div>
+        </div>
+        <input type="number" id="rounds-input" value="3" min="1" max="20"/>
+      </div>
+      <div class="setting-row" id="host-picker-row" style="display:none;">
+        <div>
+          <div class="setting-label">Who is the Host?</div>
+          <div class="setting-desc">This player judges all songs</div>
+        </div>
+        <select id="host-select"></select>
+      </div>
+      <hr class="divider"/>
+      <button class="btn btn-primary btn-full btn-lg" id="mode-next-btn" onclick="startGame()" disabled>
+        Let's Play! →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ CATEGORY ══ -->
+  <div id="screen-category" class="screen">
+    <div class="card">
+      <div class="round-badge" id="cat-round-badge">Round 1</div>
+      <div class="card-title">🎯 Category</div>
+      <div class="card-sub">Pick how to decide the vibe this round</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary btn-full btn-lg" onclick="goSpin()">🎰 Spin the Wheel</button>
+        <button class="btn btn-secondary btn-full btn-lg" onclick="toggleCatGrid()">🎯 Pick Manually</button>
+      </div>
+      <div id="cat-grid" class="cat-grid" style="display:none;margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ══ SPIN ══ -->
+  <div id="screen-spin" class="screen">
+    <div class="card" style="text-align:center;">
+      <div class="round-badge" id="spin-round-badge">Round 1</div>
+      <div class="card-title">🎰 Spin It!</div>
+      <div class="card-sub">Greyed-out slices were already used</div>
+      <div class="wheel-wrap" style="margin:12px 0;">
+        <div style="font-size:1.6rem;">▼</div>
+        <canvas id="wheel" width="280" height="280"></canvas>
+      </div>
+      <button class="btn btn-primary btn-lg" id="spin-btn" onclick="spinWheel()" style="width:100%;">🎰 SPIN!</button>
+    </div>
+  </div>
+
+  <!-- ══ SUBMIT ══ -->
+  <div id="screen-submit" class="screen">
+    <div class="card">
+      <div class="round-badge" id="sub-round-badge">Round 1</div>
+      <div class="badge">CATEGORY</div>
+      <div class="card-title" id="sub-category" style="color:var(--gold);margin-bottom:12px;"></div>
+      <div class="player-box">
+        <div style="font-size:.68rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Now Submitting</div>
+        <div class="player-box-name" id="sub-player-name"></div>
+        <div style="color:var(--muted);font-size:.75rem;">Others — look away! 👀</div>
+      </div>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:8px;">Go to YouTube, find a song, paste the link:</p>
+      <input type="text" id="sub-url" placeholder="https://www.youtube.com/watch?v=..." style="margin-bottom:8px;"/>
+      <div style="margin-bottom:12px;">
+        <a href="https://www.youtube.com" target="_blank"
+          class="btn btn-secondary" style="width:100%;text-align:center;padding:10px;text-decoration:none;display:block;">
+          🔗 Open YouTube
+        </a>
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="submitSong()">✅ Lock In My Song</button>
+      <p id="sub-counter" style="text-align:center;color:var(--muted);font-size:.75rem;margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- ══ LISTEN ══ -->
+  <div id="screen-listen" class="screen">
+    <div class="card" style="text-align:center;">
+      <div class="round-badge" id="listen-round-badge">Round 1</div>
+      <div class="badge">🎵 NOW PLAYING</div>
+      <div class="card-title" style="margin-top:6px;" id="listen-title"></div>
+      <div class="card-sub" id="listen-counter"></div>
+
+      <div class="timer-wrap">
+        <svg width="110" height="110" style="transform:rotate(-90deg);">
+          <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="7"/>
+          <circle id="timer-ring" cx="55" cy="55" r="46" fill="none" stroke="var(--accent)"
+            stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/>
+        </svg>
+        <div id="timer-num" style="margin-top:-80px;font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--gold);line-height:1;">60</div>
+        <div style="margin-top:44px;color:var(--muted);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;">seconds</div>
+      </div>
+
+      <!-- START / STOP / RESET controls -->
+      <div class="timer-controls">
+        <button class="btn btn-green btn-sm" id="timer-toggle-btn" onclick="toggleTimer()">▶ Start Timer</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetTimer()">↺ Reset</button>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;
+        padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span>🎵</span>
+        <a id="listen-yt-link" href="#" target="_blank"
+          style="color:var(--cyan);font-size:.83rem;text-decoration:none;flex:1;word-break:break-all;">
+          Click to open on YouTube →
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="openCurrentSong()">Open</button>
+      </div>
+
+      <p style="color:var(--muted);font-size:.76rem;margin-bottom:12px;">
+        Press ▶ Start Timer when the song is playing. Pause anytime!
+      </p>
+      <button class="btn btn-secondary btn-full" id="listen-next-btn" onclick="nextTrack()">⏭ Next Song</button>
+    </div>
+  </div>
+
+  <!-- ══ FFA VOTE ══ -->
+  <div id="screen-vote" class="screen">
+    <div class="card">
+      <div class="round-badge" id="vote-round-badge">Round 1</div>
+      <div class="badge">🗳 ANONYMOUS VOTE</div>
+      <div class="card-title" style="margin-top:6px;" id="vote-player-title"></div>
+      <div class="card-sub">Vote for your favourite song. You can't vote for yourself!</div>
+      <div id="vote-options"></div>
+      <div id="vote-already" style="display:none;text-align:center;padding:14px 0;">
+        <div style="color:var(--green);font-weight:700;margin-bottom:8px;">✅ Vote submitted!</div>
+        <div style="color:var(--muted);font-size:.82rem;">Waiting for others…</div>
+        <div id="vote-waiting-list" style="margin-top:12px;"></div>
+      </div>
+    </div>
+    <div class="scoreboard">
+      <div style="font-size:.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Standings</div>
+      <div id="vote-scoreboard"></div>
+    </div>
+  </div>
+
+  <!-- ══ HOST VOTE ══ -->
+  <div id="screen-host-vote" class="screen">
+    <div class="card">
+      <div class="round-badge" id="hv-round-badge">Round 1</div>
+      <div class="badge">👑 HOST PICKS</div>
+      <div class="card-title" style="margin-top:6px;" id="hv-title"></div>
+      <div class="card-sub" id="hv-sub"></div>
+      <div id="hv-songs"></div>
+      <button class="btn btn-gold btn-full btn-lg" id="hv-confirm-btn" onclick="confirmHostPick()" disabled>
+        👑 Crown the Winner
+      </button>
+    </div>
+    <div class="scoreboard">
+      <div style="font-size:.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Standings</div>
+      <div id="hv-scoreboard"></div>
+    </div>
+  </div>
+
+  <!-- ══ ROUND RESULTS ══ -->
+  <div id="screen-round-result" class="screen">
+    <div class="card">
+      <div class="winner-crown">🏆</div>
+      <div class="winner-name" id="rr-winner"></div>
+      <div style="text-align:center;color:var(--muted);font-size:.82rem;margin-top:4px;" id="rr-sub"></div>
+      <hr class="divider"/>
+      <div style="font-size:.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Round Results</div>
+      <div id="rr-results"></div>
+      <hr class="divider"/>
+      <div id="rr-next-area"></div>
+    </div>
+    <div class="scoreboard">
+      <div style="font-size:.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Overall Standings</div>
+      <div id="rr-scoreboard"></div>
+    </div>
+  </div>
+
+  <!-- ══ FINAL ══ -->
+  <div id="screen-final" class="screen">
+    <div class="card">
+      <div class="winner-crown">👑</div>
+      <div class="winner-name" id="final-winner"></div>
+      <div style="text-align:center;color:var(--muted);font-size:.82rem;margin-top:4px;" id="final-sub"></div>
+      <hr class="divider"/>
+      <div style="font-size:.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Final Scoreboard</div>
+      <div id="final-scoreboard"></div>
+      <hr class="divider"/>
+      <button class="btn btn-gold btn-full btn-lg" onclick="resetGame()">🔁 Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ CONSTANTS ══
+const ALL_CATEGORIES = [
+  "🔥 Hype Anthems","💔 Heartbreak Hits","🎉 Party Bangers",
+  "😤 Drill / Trap","🌊 Vibes Only","🕺 Old School",
+  "💿 R&B Smooth","🎸 Rock Legends","🌍 Latin Heat","🤯 Hidden Gems",
+  "😢 Sad Hours","💪 Workout Mode","🌙 Late Night","🎤 Rap Only","🎵 Fan Favourites"
+];
+const SLICE_COLORS=[
+  "#ff2952","#ff8c00","#ffb800","#00d4ff","#a855f7",
+  "#22c55e","#f43f5e","#3b82f6","#ec4899","#10b981",
+  "#f59e0b","#6366f1","#14b8a6","#ef4444","#8b5cf6"
+];
+
+// ══ STATE ══
+let G = {
+  players:[], mode:null, host:null, totalRounds:3, currentRound:1,
+  category:null, usedCategories:[], submissions:{},
+  listenOrder:[], listenIdx:0,
+  votes:{}, votedPlayers:[], currentVoteIdx:0,
+  scores:{}, hostPick:null, submitIdx:0,
+};
+
+let timerInterval=null, timerSeconds=60, timerRunning=false;
+let currentListenUrl='';
+let wheelAngle=0, wheelSpinning=false;
+let selectedVote=null, selectedHostPick=null;
+
+// ══ SCREEN ══
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══ SETUP ══
+document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer();});
+
+function addPlayer(){
+  const inp=document.getElementById('name-input');
+  const n=inp.value.trim();
+  if(!n||G.players.includes(n)){inp.value='';return;}
+  G.players.push(n);
+  G.scores[n]={points:0,wins:0};
+  inp.value='';
+  renderSetup();
+}
+
+function removePlayer(name){
+  G.players=G.players.filter(p=>p!==name);
+  delete G.scores[name];
+  renderSetup();
+}
+
+function renderSetup(){
+  document.getElementById('player-list').innerHTML=
+    G.players.map(p=>`<div class="player-tag">🎧 ${esc(p)}<button onclick="removePlayer('${esc(p)}')" title="Remove">×</button></div>`).join('');
+  const ok=G.players.length>=2;
+  document.getElementById('setup-next-btn').disabled=!ok;
+  document.getElementById('setup-status').textContent=ok?`✅ ${G.players.length} players ready!`:`Add ${2-G.players.length} more player(s)`;
+}
+
+function goModeSelect(){
+  const sel=document.getElementById('host-select');
+  sel.innerHTML=G.players.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  show('mode');
+}
+
+// ══ MODE ══
+function selectMode(m){
+  G.mode=m;
+  document.getElementById('mode-ffa').classList.toggle('selected',m==='ffa');
+  document.getElementById('mode-host').classList.toggle('selected',m==='host');
+  document.getElementById('host-picker-row').style.display=m==='host'?'flex':'none';
+  document.getElementById('mode-next-btn').disabled=false;
+}
+
+function startGame(){
+  if(!G.mode){alert('Pick a game mode!');return;}
+  G.totalRounds=Math.max(1,parseInt(document.getElementById('rounds-input').value)||3);
+  if(G.mode==='host') G.host=document.getElementById('host-select').value;
+  G.currentRound=1;
+  G.usedCategories=[];
+  G.players.forEach(p=>{G.scores[p]={points:0,wins:0};});
+  goCategory();
+}
+
+// ══ CATEGORY ══
+function goCategory(){
+  document.getElementById('cat-round-badge').textContent=`Round ${G.currentRound} of ${G.totalRounds}`;
+  // Build manual grid
+  const grid=document.getElementById('cat-grid');
+  grid.innerHTML=ALL_CATEGORIES.map(c=>{
+    const used=G.usedCategories.includes(c);
+    return `<button class="cat-btn${used?' used':''}" onclick="pickCategory('${esc(c)}')">${c}${used?' ✓':''}</button>`;
+  }).join('');
+  grid.style.display='none';
+  show('category');
+}
+
+function toggleCatGrid(){
+  const g=document.getElementById('cat-grid');
+  g.style.display=g.style.display==='none'?'grid':'none';
+}
+
+function pickCategory(cat){
+  G.category=cat;
+  if(!G.usedCategories.includes(cat)) G.usedCategories.push(cat);
+  startSubmitPhase();
+}
+
+function goSpin(){
+  document.getElementById('spin-round-badge').textContent=`Round ${G.currentRound} of ${G.totalRounds}`;
+  drawWheel(wheelAngle);
+  show('spin');
+}
+
+// ══ WHEEL ══ faster + avoids repeats
+function drawWheel(angle){
+  const canvas=document.getElementById('wheel');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,cx=W/2,r=cx-5;
+  const slice=(2*Math.PI)/ALL_CATEGORIES.length;
+  ctx.clearRect(0,0,W,W);
+  ALL_CATEGORIES.forEach((cat,i)=>{
+    const used=G.usedCategories.includes(cat);
+    const s=angle+i*slice,e=s+slice;
+    ctx.beginPath();ctx.moveTo(cx,cx);ctx.arc(cx,cx,r,s,e);ctx.closePath();
+    ctx.fillStyle=used?'#1c1c2e':SLICE_COLORS[i%SLICE_COLORS.length];ctx.fill();
+    ctx.strokeStyle='#07070f';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(cx,cx);ctx.rotate(s+slice/2);
+    ctx.textAlign='right';
+    ctx.fillStyle=used?'rgba(255,255,255,.25)':'rgba(255,255,255,.95)';
+    ctx.font='bold 10px DM Sans,sans-serif';
+    ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=3;
+    const lbl=cat.length>13?cat.slice(0,11)+'…':cat;
+    ctx.fillText(lbl,r-10,4);ctx.restore();
+  });
+  // Hub
+  ctx.beginPath();ctx.arc(cx,cx,18,0,2*Math.PI);
+  ctx.fillStyle='#07070f';ctx.fill();
+  ctx.strokeStyle='#ffb800';ctx.lineWidth=3;ctx.stroke();
+}
+
+function spinWheel(){
+  if(wheelSpinning) return;
+  wheelSpinning=true;
+  document.getElementById('spin-btn').disabled=true;
+
+  // Pick a target that isn't already used if possible
+  const available=ALL_CATEGORIES.filter(c=>!G.usedCategories.includes(c));
+  const pool=available.length>0?available:ALL_CATEGORIES;
+  const target=pool[Math.floor(Math.random()*pool.length)];
+  const targetIdx=ALL_CATEGORIES.indexOf(target);
+  const slice=(2*Math.PI)/ALL_CATEGORIES.length;
+
+  // How far to spin (3-4 full rotations — faster than before)
+  const spins=3+Math.random()*1.5;
+  const targetSliceAngle=-(targetIdx*slice+slice/2)+Math.PI*1.5;
+  const totalAngle=spins*Math.PI*2+((targetSliceAngle-wheelAngle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const duration=2200+Math.random()*600; // 2.2-2.8s
+  const startA=wheelAngle;
+  const startT=performance.now();
+
+  function frame(now){
+    const t=Math.min((now-startT)/duration,1);
+    const ease=1-Math.pow(1-t,3); // ease-out cubic
+    wheelAngle=startA+totalAngle*ease;
+    drawWheel(wheelAngle);
+    if(t<1){ requestAnimationFrame(frame); }
+    else {
+      wheelSpinning=false;
+      document.getElementById('spin-btn').disabled=false;
+      setTimeout(()=>{
+        if(confirm(`🎯 Category: ${target}\n\nReady to submit songs?`)) pickCategory(target);
+      },200);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ══ SUBMIT ══
+function startSubmitPhase(){
+  G.submissions={};
+  G.submitIdx=0;
+  showSubmitScreen();
+}
+
+function showSubmitScreen(){
+  const p=G.players[G.submitIdx];
+  document.getElementById('sub-round-badge').textContent=`Round ${G.currentRound} of ${G.totalRounds}`;
+  document.getElementById('sub-category').textContent=G.category;
+  document.getElementById('sub-player-name').textContent='🎧 '+p;
+  document.getElementById('sub-counter').textContent=`Player ${G.submitIdx+1} of ${G.players.length}`;
+  document.getElementById('sub-url').value='';
+  show('submit');
+}
+
+document.getElementById('sub-url').addEventListener('keydown',e=>{if(e.key==='Enter')submitSong();});
+
+function submitSong(){
+  const url=document.getElementById('sub-url').value.trim();
+  const vid=extractVideoId(url);
+  if(!vid){alert('⚠️ Invalid YouTube URL!\nTry: https://www.youtube.com/watch?v=...');return;}
+  const p=G.players[G.submitIdx];
+  G.submissions[p]={url,videoId:vid};
+  G.submitIdx++;
+  if(G.submitIdx<G.players.length){
+    showSubmitScreen();
+  } else {
+    // ALL songs collected — shuffle and start listening
+    G.listenOrder=[...G.players].sort(()=>Math.random()-.5);
+    G.listenIdx=0;
+    startListening();
+  }
+}
+
+// ══ LISTEN ══ (fixed: every song plays, timer is manual)
+function startListening(){
+  const player=G.listenOrder[G.listenIdx];
+  const sub=G.submissions[player];
+  currentListenUrl=sub.url;
+
+  document.getElementById('listen-round-badge').textContent=`Round ${G.currentRound} of ${G.totalRounds}`;
+  document.getElementById('listen-title').textContent=`🎵 Song #${G.listenIdx+1}`;
+  document.getElementById('listen-counter').textContent=
+    `${G.listenIdx+1} of ${G.players.length} songs · ${G.category}`;
+  document.getElementById('listen-yt-link').href=sub.url;
+  document.getElementById('listen-yt-link').textContent='Open on YouTube →';
+  document.getElementById('listen-next-btn').textContent=
+    G.listenIdx+1<G.players.length?'⏭ Next Song':'🗳 Start Voting';
+
+  // Reset timer but DO NOT auto-start — player presses Start when ready
+  clearInterval(timerInterval);
+  timerRunning=false;
+  timerSeconds=60;
+  updateTimerUI(60);
+  document.getElementById('timer-toggle-btn').textContent='▶ Start Timer';
+  document.getElementById('timer-toggle-btn').style.background='var(--green)';
+  document.getElementById('timer-toggle-btn').style.color='#000';
+
+  show('listen');
+  // Open song in browser
+  window.open(sub.url,'_blank');
+}
+
+function openCurrentSong(){
+  if(currentListenUrl) window.open(currentListenUrl,'_blank');
+}
+
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning=false;
+    document.getElementById('timer-toggle-btn').textContent='▶ Start Timer';
+    document.getElementById('timer-toggle-btn').style.background='var(--green)';
+    document.getElementById('timer-toggle-btn').style.color='#000';
+  } else {
+    timerRunning=true;
+    document.getElementById('timer-toggle-btn').textContent='⏸ Pause Timer';
+    document.getElementById('timer-toggle-btn').style.background='var(--gold)';
+    document.getElementById('timer-toggle-btn').style.color='#000';
+    timerInterval=setInterval(()=>{
+      timerSeconds=Math.max(0,timerSeconds-1);
+      updateTimerUI(timerSeconds);
+      if(timerSeconds<=0){
+        clearInterval(timerInterval);
+        timerRunning=false;
+        document.getElementById('timer-toggle-btn').textContent='▶ Start Timer';
+        document.getElementById('timer-toggle-btn').style.background='var(--green)';
+      }
+    },1000);
+  }
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);
+  timerRunning=false;
+  timerSeconds=60;
+  updateTimerUI(60);
+  document.getElementById('timer-toggle-btn').textContent='▶ Start Timer';
+  document.getElementById('timer-toggle-btn').style.background='var(--green)';
+  document.getElementById('timer-toggle-btn').style.color='#000';
+}
+
+function updateTimerUI(s){
+  document.getElementById('timer-num').textContent=s;
+  const C=2*Math.PI*46;
+  document.getElementById('timer-ring').style.strokeDashoffset=C*(1-s/60);
+  document.getElementById('timer-ring').style.stroke=s>20?'var(--accent)':'var(--gold)';
+}
+
+function nextTrack(){
+  clearInterval(timerInterval);
+  timerRunning=false;
+  G.listenIdx++;
+  if(G.listenIdx<G.players.length){
+    startListening(); // guaranteed: moves to next song
+  } else {
+    if(G.mode==='ffa') startVoting();
+    else startHostVoting();
+  }
+}
+
+// ══ FFA VOTING ══
+function startVoting(){
+  G.votes={};
+  G.votedPlayers=[];
+  G.currentVoteIdx=0;
+  selectedVote=null;
+  showVoteScreen();
+}
+
+function showVoteScreen(){
+  const voter=G.players[G.currentVoteIdx];
+  selectedVote=null;
+  document.getElementById('vote-round-badge').textContent=`Round ${G.currentRound} of ${G.totalRounds}`;
+  document.getElementById('vote-player-title').textContent=`${voter} — pick your favourite!`;
+  document.getElementById('vote-already').style.display='none';
+
+  // Show each song WITH its link so players know what they're voting for
+  document.getElementById('vote-options').innerHTML=
+    G.listenOrder.filter(p=>p!==voter).map((p,i)=>{
+      const num=G.listenOrder.indexOf(p)+1;
+      const sub=G.submissions[p];
+      return `
+        <div class="song-entry" id="se-${i}" onclick="selectVote(this,'${esc(p)}')">
+          <span class="vote-check">✓</span>
+          <div class="song-title">🎵 Song #${num}</div>
+          <div style="margin:4px 0;">
+            <a class="song-link" href="${esc(sub.url)}" target="_blank" onclick="event.stopPropagation()">
+              🔗 Listen again
+            </a>
+          </div>
+        </div>`;
+    }).join('')+
+    `<button class="btn btn-primary btn-full btn-lg" id="vote-submit-btn"
+       onclick="doSubmitVote()" disabled style="margin-top:6px;">Submit Vote</button>`;
+
+  renderScoreboard('vote-scoreboard');
+  show('vote');
+}
+
+function selectVote(el,name){
+  document.querySelectorAll('.song-entry').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedVote=name;
+  document.getElementById('vote-submit-btn').disabled=false;
+}
+
+function doSubmitVote(){
+  if(!selectedVote) return;
+  const voter=G.players[G.currentVoteIdx];
+  G.votes[voter]=selectedVote;
+  G.votedPlayers.push(voter);
+  G.currentVoteIdx++;
+  selectedVote=null;
+  if(G.currentVoteIdx<G.players.length){
+    showVoteScreen();
+  } else {
+    showRoundResults();
+  }
+}
+
+// ══ HOST VOTING ══
+function startHostVoting(){
+  selectedHostPick=null;
+  document.getElementById('hv-round-badge').textContent=`Round ${G.currentRound} of ${G.totalRounds}`;
+  document.getElementById('hv-title').textContent=`${G.host} — pick the winner!`;
+  document.getElementById('hv-sub').textContent=`Category: ${G.category}`;
+  document.getElementById('hv-confirm-btn').disabled=true;
+
+  document.getElementById('hv-songs').innerHTML=G.listenOrder.map((p,i)=>{
+    const sub=G.submissions[p];
+    return `
+      <div class="host-song-card" id="hc-${i}" onclick="selectHostPick(${i},'${esc(p)}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="song-title">🎵 Song #${i+1} — ${esc(p)}</div>
+          <span id="hc-crown-${i}" style="display:none;font-size:1.2rem;">👑</span>
+        </div>
+        <a class="song-link" href="${esc(sub.url)}" target="_blank" onclick="event.stopPropagation()">
+          🔗 Listen again
+        </a>
+      </div>`;
+  }).join('');
+
+  renderScoreboard('hv-scoreboard');
+  show('host-vote');
+}
+
+function selectHostPick(idx,name){
+  selectedHostPick=name;
+  document.querySelectorAll('.host-song-card').forEach((c,i)=>{
+    c.classList.toggle('winner-pick',i===idx);
+    const crown=document.getElementById(`hc-crown-${i}`);
+    if(crown) crown.style.display=i===idx?'block':'none';
+  });
+  document.getElementById('hv-confirm-btn').disabled=false;
+}
+
+function confirmHostPick(){
+  if(!selectedHostPick) return;
+  // Simulate: everyone votes for host pick
+  G.votes={};
+  G.players.filter(p=>p!==G.host).forEach(p=>{G.votes[p]=selectedHostPick;});
+  showRoundResults();
+}
+
+// ══ ROUND RESULTS ══
+function showRoundResults(){
+  const counts={};
+  G.players.forEach(p=>counts[p]=0);
+  Object.values(G.votes).forEach(v=>{if(counts[v]!==undefined) counts[v]++;});
+  const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const [winnerName,winnerVotes]=ranked[0];
+  const maxV=winnerVotes||1;
+
+  // Award points
+  G.scores[winnerName].points+=100;
+  G.scores[winnerName].wins++;
+  ranked.forEach(([name,votes])=>{ G.scores[name].points+=votes*25; });
+
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('rr-winner').textContent=winnerName+' WINS!';
+  document.getElementById('rr-sub').textContent=
+    `${winnerVotes} vote${winnerVotes!==1?'s':''} · Round ${G.currentRound} of ${G.totalRounds} · ${G.category}`;
+
+  document.getElementById('rr-results').innerHTML=ranked.map(([name,votes],i)=>{
+    const sub=G.submissions[name];
+    const num=G.listenOrder.indexOf(name)+1;
+    return `
+      <div class="result-row">
+        <div class="result-top">
+          <span style="font-weight:700">${medals[i]||'#'+(i+1)} ${esc(name)}</span>
+          <span style="color:var(--gold);font-weight:700;font-size:.85rem">${votes} vote${votes!==1?'s':''}</span>
+        </div>
+        <div class="result-bar-bg"><div class="result-bar-fill" id="rbar-${i}"></div></div>
+        <div style="margin-top:4px;font-size:.75rem;color:var(--muted);">Song #${num}</div>
+        <a href="${esc(sub.url)}" target="_blank" class="result-link">🔗 Listen again</a>
+      </div>`;
+  }).join('');
+
+  renderScoreboard('rr-scoreboard');
+
+  document.getElementById('rr-next-area').innerHTML=
+    G.currentRound>=G.totalRounds
+      ?`<button class="btn btn-gold btn-full btn-lg" onclick="showFinalResults()">🏆 Final Results!</button>`
+      :`<button class="btn btn-primary btn-full btn-lg" onclick="nextRound()">▶ Start Round ${G.currentRound+1}</button>`;
+
+  show('round-result');
+  setTimeout(()=>{
+    ranked.forEach(([,votes],i)=>{
+      const b=document.getElementById('rbar-'+i);
+      if(b) b.style.width=(votes/maxV*100)+'%';
+    });
+  },200);
+}
+
+function nextRound(){
+  G.currentRound++;
+  G.category=null;
+  goCategory();
+}
+
+// ══ FINAL ══
+function showFinalResults(){
+  const ranked=Object.entries(G.scores).sort((a,b)=>b[1].points-a[1].points);
+  const [wName,wData]=ranked[0];
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('final-winner').textContent=wName+' WINS AUX WARS!';
+  document.getElementById('final-sub').textContent=
+    `${wData.points} points · ${wData.wins} round${wData.wins!==1?'s':''} won`;
+  document.getElementById('final-scoreboard').innerHTML=ranked.map(([name,data],i)=>`
+    <div class="score-row">
+      <div class="score-rank">${medals[i]||'#'+(i+1)}</div>
+      <div><div class="score-name">${esc(name)}</div><div class="score-sub">${data.wins} round${data.wins!==1?'s':''} won</div></div>
+      <div class="score-pts">${data.points} pts</div>
+    </div>`).join('');
+  show('final');
+}
+
+function renderScoreboard(elId){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  const ranked=Object.entries(G.scores).sort((a,b)=>b[1].points-a[1].points);
+  const medals=['🥇','🥈','🥉'];
+  el.innerHTML=ranked.map(([name,data],i)=>`
+    <div class="score-row">
+      <div class="score-rank">${medals[i]||'#'+(i+1)}</div>
+      <div><div class="score-name">${esc(name)}</div><div class="score-sub">${data.wins} win${data.wins!==1?'s':''}</div></div>
+      <div class="score-pts">${data.points} pts</div>
+    </div>`).join('');
+}
+
+// ══ RESET ══
+function resetGame(){
+  clearInterval(timerInterval);
+  const players=[...G.players];
+  G={players,mode:null,host:null,totalRounds:3,currentRound:1,
+    category:null,usedCategories:[],submissions:{},listenOrder:[],listenIdx:0,
+    votes:{},votedPlayers:[],currentVoteIdx:0,scores:{},hostPick:null,submitIdx:0};
+  G.players.forEach(p=>{G.scores[p]={points:0,wins:0};});
+  wheelAngle=0; timerRunning=false;
+  renderSetup();
+  show('setup');
+}
+
+// ══ HELPERS ══
+function extractVideoId(url){
+  if(!url) return null;
+  try{
+    if(url.includes('youtu.be/')){return url.split('youtu.be/')[1].split(/[?&]/)[0];}
+    if(url.includes('v=')){return url.split('v=')[1].split(/[?&]/)[0];}
+  }catch(e){}
+  return null;
+}
+
+function esc(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+drawWheel(0);
+
+// ══ SERVICE WORKER (PWA) ══
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('AUX WARS PWA ready'))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+
+// ══ INSTALL PROMPT ══
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show install banner after 3 seconds
+  setTimeout(() => {
+    if (deferredPrompt) showInstallBanner();
+  }, 3000);
+});
+
+function showInstallBanner() {
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = `
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    background:#151525;border:1px solid #ff2952;border-radius:14px;
+    padding:14px 20px;display:flex;align-items:center;gap:14px;
+    z-index:9999;max-width:340px;width:90%;box-shadow:0 8px 30px rgba(255,41,82,.3);
+    animation:slideUp .4s ease;
+  `;
+  banner.innerHTML = `
+    <style>@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}</style>
+    <img src="icon-192.png" style="width:44px;height:44px;border-radius:10px;"/>
+    <div style="flex:1;">
+      <div style="font-weight:700;font-size:.95rem;">Install AUX WARS</div>
+      <div style="color:#52526e;font-size:.78rem;">Add to your home screen</div>
+    </div>
+    <button onclick="installApp()" style="background:#ff2952;border:none;border-radius:8px;
+      color:#fff;font-weight:700;padding:8px 14px;cursor:pointer;font-family:inherit;">Install</button>
+    <button onclick="document.getElementById('install-banner').remove()" style="background:none;
+      border:none;color:#52526e;cursor:pointer;font-size:1.2rem;padding:0 4px;">×</button>
+  `;
+  document.body.appendChild(banner);
+}
+
+async function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.remove();
+}
+</script>
+</body>
+</html>
